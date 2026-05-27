@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="從攻擊者角度學習 190+ 駭客工具，強化你自己網站的防禦能力。HackingTool 完整攻防教學。">
+<meta name="theme-color" content="#0a0e1a">
+<meta property="og:title" content="網站攻防教學 — HackingTool 防禦手冊">
+<meta property="og:description" content="了解攻擊者使用的工具，強化你自己網站的防禦能力。">
+<title>🛡️ 網站防禦學習手冊 — HackingTool 攻防教學</title>
+<style>
+/* ── RESET & ROOT ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0e1a;--bg2:#0f1422;--bg3:#151c30;
+  --card:#1a2235;--card-hover:#1e2840;
+  --border:#2a3550;
+  --cyan:#00d4ff;--purple:#7c3aed;--green:#10b981;
+  --red:#ef4444;--orange:#f59e0b;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --header-h:auto;
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:-apple-system,'Segoe UI','PingFang TC','Noto Sans TC',sans-serif;
+  line-height:1.65;min-height:100vh;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;font-family:inherit}
+
+/* ── HEADER ── */
+#site-header{
+  background:rgba(10,14,26,.92);
+  border-bottom:1px solid var(--border);
+  padding:1.1rem max(1rem, var(--safe-left)) .9rem;
+  position:sticky;top:0;z-index:200;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+#site-header::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 80% at 50% -30%,rgba(0,212,255,.07),transparent);
+  pointer-events:none;
+}
+
+.header-top{
+  display:flex;flex-direction:column;align-items:center;
+  gap:.4rem;text-align:center;margin-bottom:.85rem;
+}
+.header-badge{
+  display:inline-flex;align-items:center;gap:.35rem;
+  background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);
+  color:var(--cyan);font-size:.68rem;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  padding:.22rem .7rem;border-radius:999px;
+}
+h1{
+  font-size:clamp(1.25rem,5vw,2.1rem);font-weight:800;line-height:1.2;
+  background:linear-gradient(135deg,#00d4ff 0%,#7c3aed 55%,#10b981 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.subtitle{color:var(--text2);font-size:clamp(.78rem,2.2vw,.88rem)}
+
+/* stats row */
+.stats-bar{
+  display:flex;gap:1rem 1.5rem;justify-content:center;
+  flex-wrap:wrap;margin-bottom:.85rem;
+}
+.stat{display:flex;flex-direction:column;align-items:center}
+.stat-num{font-size:1.25rem;font-weight:800;color:var(--cyan);line-height:1}
+.stat-label{font-size:.63rem;color:var(--text3);text-transform:uppercase;letter-spacing:.08em}
+
+/* ── SEARCH + FILTERS ── */
+.controls{
+  display:flex;flex-direction:column;gap:.55rem;
+  align-items:stretch;
+}
+.search-wrap{position:relative;width:100%}
+.search-ico{
+  position:absolute;left:.85rem;top:50%;transform:translateY(-50%);
+  color:var(--text3);font-size:.88rem;pointer-events:none;
+}
+input[type=search]{
+  width:100%;background:var(--card);border:1px solid var(--border);
+  border-radius:9px;color:var(--text);font-size:.9rem;
+  padding:.58rem .9rem .58rem 2.3rem;outline:none;
+  transition:border .2s;-webkit-appearance:none;
+}
+input[type=search]:focus{border-color:var(--cyan)}
+input[type=search]::placeholder{color:var(--text3)}
+input[type=search]::-webkit-search-cancel-button{display:none}
+
+.filter-row{
+  display:flex;gap:.45rem;overflow-x:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
+  padding-bottom:1px;/* prevent cut-off */
+}
+.filter-row::-webkit-scrollbar{display:none}
+.filter-btn{
+  flex-shrink:0;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:7px;color:var(--text2);
+  font-size:.78rem;font-weight:600;
+  padding:.44rem .9rem;transition:all .18s;
+  white-space:nowrap;min-height:36px;
+}
+.filter-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.filter-btn.active{background:var(--cyan);border-color:var(--cyan);color:#000}
+
+/* ── LAYOUT ── */
+.page-wrap{
+  display:grid;
+  grid-template-columns:1fr;
+  max-width:1500px;margin:0 auto;
+  padding:.5rem 0 4rem;
+}
+
+/* desktop: sidebar + main */
+@media(min-width:1100px){
+  .page-wrap{
+    grid-template-columns:210px 1fr;
+    gap:1.25rem;
+    padding:1.25rem 1.5rem 4rem;
+  }
+}
+
+/* ── TOC SIDEBAR ── */
+.toc-sidebar{display:none}
+@media(min-width:1100px){
+  .toc-sidebar{
+    display:block;
+    position:sticky;top:calc(var(--header-h,140px) + 1rem);
+    height:fit-content;max-height:75vh;overflow-y:auto;
+    background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:.9rem .75rem;
+    scrollbar-width:thin;scrollbar-color:var(--border) transparent;
+  }
+  .toc-sidebar::-webkit-scrollbar{width:3px}
+  .toc-sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+  .toc-label{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem;padding-left:.4rem}
+  .toc-link{
+    display:flex;align-items:center;gap:.45rem;
+    padding:.38rem .5rem;border-radius:7px;
+    font-size:.78rem;color:var(--text2);
+    transition:all .15s;margin-bottom:.05rem;
+    border:1px solid transparent;
+  }
+  .toc-link:hover{background:var(--bg3);color:var(--text);border-color:var(--border)}
+  .toc-link.active{background:rgba(0,212,255,.1);color:var(--cyan);border-color:rgba(0,212,255,.2)}
+}
+
+/* ── MAIN CONTENT ── */
+main{padding:0 1rem 0;min-width:0}
+@media(min-width:1100px){main{padding:0}}
+
+/* ── INTRO BANNER ── */
+.intro-banner{
+  background:linear-gradient(135deg,rgba(124,58,237,.09),rgba(0,212,255,.04));
+  border:1px solid rgba(124,58,237,.25);border-radius:12px;
+  padding:1.1rem;margin-bottom:1.5rem;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.9rem;
+}
+.intro-item{display:flex;gap:.65rem;align-items:flex-start}
+.intro-ico{font-size:1.25rem;flex-shrink:0;margin-top:.05rem}
+.intro-item h3{font-size:.85rem;font-weight:700;color:var(--text);margin-bottom:.2rem}
+.intro-item p{font-size:.78rem;color:var(--text2);line-height:1.55}
+
+/* ── RESULT INFO ── */
+.result-info{
+  text-align:center;color:var(--text3);font-size:.82rem;
+  margin-bottom:1.2rem;min-height:1.2em;
+}
+
+/* ── CATEGORY SECTION ── */
+.cat-section{margin-bottom:2rem}
+.cat-header{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.6rem .9rem;
+  background:var(--bg3);border:1px solid var(--border);
+  border-left:3px solid var(--cyan);border-radius:0 8px 8px 0;
+  cursor:pointer;transition:background .18s;
+  user-select:none;-webkit-user-select:none;
+  min-height:48px;/* touch target */
+}
+.cat-header:hover{background:var(--card)}
+.cat-ico{font-size:1.15rem;flex-shrink:0}
+.cat-title{font-size:.95rem;font-weight:700;flex:1;min-width:0}
+.cat-count{
+  background:rgba(0,212,255,.13);color:var(--cyan);
+  border-radius:999px;font-size:.68rem;font-weight:700;
+  padding:.15rem .55rem;white-space:nowrap;flex-shrink:0;
+}
+.cat-arrow{color:var(--text3);font-size:.75rem;transition:transform .28s;flex-shrink:0}
+.cat-section.collapsed .cat-arrow{transform:rotate(-90deg)}
+.cat-section.collapsed .tools-grid{display:none}
+
+/* ── TOOL GRID ── */
+.tools-grid{
+  display:grid;
+  grid-template-columns:1fr;/* mobile: 1 col */
+  gap:.85rem;margin-top:.85rem;
+}
+@media(min-width:600px){
+  .tools-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+}
+@media(min-width:900px){
+  .tools-grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+}
+
+/* ── TOOL CARD ── */
+.tool-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:11px;padding:1rem 1.1rem;
+  transition:border-color .2s,transform .2s,box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.tool-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(0,212,255,.025),transparent);
+  pointer-events:none;
+}
+@media(hover:hover){
+  .tool-card:hover{
+    border-color:rgba(0,212,255,.35);
+    transform:translateY(-2px);
+    box-shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+}
+.tool-card.hidden{display:none!important}
+
+.tool-header{display:flex;align-items:flex-start;gap:.65rem;margin-bottom:.7rem}
+.tool-name{font-size:.95rem;font-weight:700;flex:1;min-width:0;line-height:1.35}
+.tool-name a{color:var(--cyan);transition:opacity .18s}
+.tool-name a:hover{opacity:.75}
+
+/* risk badges */
+.badge{
+  font-size:.62rem;font-weight:700;letter-spacing:.05em;
+  padding:.18rem .5rem;border-radius:4px;
+  text-transform:uppercase;white-space:nowrap;flex-shrink:0;
+  line-height:1.4;
+}
+.badge-crit{background:rgba(239,68,68,.18);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.badge-high{background:rgba(245,158,11,.18);color:#fbbf24;border:1px solid rgba(245,158,11,.3)}
+.badge-med {background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.3)}
+.badge-info{background:rgba(100,116,139,.18);color:#94a3b8;border:1px solid rgba(100,116,139,.3)}
+
+.tool-desc{font-size:.82rem;color:var(--text2);margin-bottom:.8rem;line-height:1.55}
+
+/* attack / defend boxes */
+.atk,.def{border-radius:7px;padding:.5rem .75rem;margin-bottom:.5rem;font-size:.8rem}
+.atk{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.18)}
+.def{background:rgba(16,185,129,.07);border:1px solid rgba(16,185,129,.18)}
+.atk:last-child,.def:last-child{margin-bottom:0}
+.box-lbl{font-weight:700;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.22rem;display:block}
+.atk .box-lbl{color:#f87171}
+.def .box-lbl{color:#34d399}
+.atk p,.def p{color:var(--text2);line-height:1.5}
+code{
+  background:rgba(255,255,255,.08);border-radius:3px;
+  padding:.05rem .3rem;font-size:.78rem;font-family:'Fira Code','Consolas',monospace;
+}
+
+/* ── DEFENSE SUMMARY ── */
+.summary{
+  margin-top:2.5rem;
+  padding:1.25rem;
+  background:linear-gradient(135deg,rgba(16,185,129,.07),rgba(0,212,255,.04));
+  border:1px solid rgba(16,185,129,.22);border-radius:14px;
+}
+.summary h2{color:var(--green);margin-bottom:1rem;font-size:1.05rem}
+.summary-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:.75rem;
+}
+@media(min-width:480px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:800px){.summary-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1200px){.summary-grid{grid-template-columns:repeat(5,1fr)}}
+.sum-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:9px;padding:.85rem;
+}
+.sum-card h4{font-size:.83rem;font-weight:700;color:var(--cyan);margin-bottom:.3rem}
+.sum-card p{font-size:.77rem;color:var(--text2);line-height:1.5}
+
+/* ── HIDDEN ── */
+.cat-section.hidden{display:none!important}
+
+/* ── SCROLL TOP ── */
+#scrollTop{
+  position:fixed;
+  bottom:calc(1.2rem + var(--safe-bottom));
+  right:calc(1.2rem + var(--safe-right));
+  background:var(--purple);border:none;
+  border-radius:50%;width:44px;height:44px;
+  color:#fff;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .25s,transform .25s;
+  z-index:300;box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+#scrollTop.show{opacity:1;transform:translateY(0)}
+
+/* ── MOBILE BOTTOM NAV ── */
+.mobile-nav{
+  display:flex;overflow-x:auto;gap:.4rem;
+  padding:.65rem 1rem .65rem calc(1rem + var(--safe-left));
+  background:rgba(10,14,26,.95);
+  border-top:1px solid var(--border);
+  position:sticky;bottom:0;z-index:150;
+  scrollbar-width:none;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.mobile-nav::-webkit-scrollbar{display:none}
+.mobile-nav a{
+  flex-shrink:0;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:7px;color:var(--text2);
+  font-size:.72rem;font-weight:600;
+  padding:.38rem .75rem;white-space:nowrap;
+  transition:all .15s;min-height:34px;
+  display:flex;align-items:center;
+}
+.mobile-nav a:hover,.mobile-nav a.active{
+  background:rgba(0,212,255,.12);
+  border-color:rgba(0,212,255,.3);color:var(--cyan);
+}
+@media(min-width:1100px){.mobile-nav{display:none}}
+
+/* ── FOOTER ── */
+footer{
+  text-align:center;
+  padding:1.5rem 1rem calc(1.5rem + var(--safe-bottom));
+  border-top:1px solid var(--border);
+  color:var(--text3);font-size:.78rem;
+}
+footer a{color:var(--cyan)}
+.legal{
+  background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);
+  border-radius:8px;padding:.7rem 1rem;
+  margin:.9rem auto;max-width:560px;
+  font-size:.77rem;color:#fca5a5;line-height:1.6;
+}
+
+/* ── MOBILE SPECIFIC ── */
+@media(max-width:399px){
+  .stats-bar{gap:.65rem 1rem}
+  .stat-num{font-size:1.1rem}
+  .intro-banner{padding:.85rem}
+  .cat-title{font-size:.88rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header id="site-header">
+  <div class="header-top">
+    <span class="header-badge">🛡️ 防禦學習手冊 v2.0</span>
+    <h1>網站攻防教學 — HackingTool 指南</h1>
+    <p class="subtitle">了解攻擊者工具 → 強化你的網站防禦</p>
+    <div class="stats-bar">
+      <div class="stat"><span class="stat-num">190+</span><span class="stat-label">工具</span></div>
+      <div class="stat"><span class="stat-num">12</span><span class="stat-label">類別</span></div>
+      <div class="stat"><span class="stat-num">74k★</span><span class="stat-label">Stars</span></div>
+      <div class="stat"><span class="stat-num">攻→防</span><span class="stat-label">學習方法</span></div>
+    </div>
+  </div>
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-ico">🔍</span>
+      <input type="search" id="searchInput" placeholder="搜尋工具或防禦關鍵字..." autocomplete="off" inputmode="search">
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" data-filter="all">全部</button>
+      <button class="filter-btn" data-filter="critical">⚠️ 高危</button>
+      <button class="filter-btn" data-filter="web">🌐 網站</button>
+      <button class="filter-btn" data-filter="recon">🔍 偵查</button>
+      <button class="filter-btn" data-filter="sqli">💉 SQLi</button>
+      <button class="filter-btn" data-filter="xss">⚡ XSS</button>
+      <button class="filter-btn" data-filter="cloud">☁️ 雲端</button>
+    </div>
+  </div>
+</header>
+
+<!-- ══ MOBILE NAV ══ -->
+<nav class="mobile-nav" aria-label="快速跳轉">
+  <a href="#recon">🔍 偵查</a>
+  <a href="#web">🌐 Web</a>
+  <a href="#sqli">💉 SQLi</a>
+  <a href="#xss">⚡ XSS</a>
+  <a href="#phishing">🎣 釣魚</a>
+  <a href="#ddos">💥 DDoS</a>
+  <a href="#password">🔑 密碼</a>
+  <a href="#wireless">📡 無線</a>
+  <a href="#post">👻 後滲透</a>
+  <a href="#cloud">☁️ 雲端</a>
+  <a href="#mobile-sec">📱 行動</a>
+  <a href="#forensic">🔬 鑑識</a>
+</nav>
+
+<!-- ══ PAGE LAYOUT ══ -->
+<div class="page-wrap">
+
+  <!-- Desktop TOC -->
+  <aside class="toc-sidebar" id="toc">
+    <div class="toc-label">📋 分類導覽</div>
+    <a class="toc-link" href="#recon">🔍 情報蒐集</a>
+    <a class="toc-link" href="#web">🌐 Web 攻擊</a>
+    <a class="toc-link" href="#sqli">💉 SQL 注入</a>
+    <a class="toc-link" href="#xss">⚡ XSS</a>
+    <a class="toc-link" href="#phishing">🎣 釣魚攻擊</a>
+    <a class="toc-link" href="#ddos">💥 DDoS</a>
+    <a class="toc-link" href="#password">🔑 密碼破解</a>
+    <a class="toc-link" href="#wireless">📡 無線攻擊</a>
+    <a class="toc-link" href="#post">👻 後滲透</a>
+    <a class="toc-link" href="#cloud">☁️ 雲端安全</a>
+    <a class="toc-link" href="#mobile-sec">📱 行動安全</a>
+    <a class="toc-link" href="#forensic">🔬 數位鑑識</a>
+    <a class="toc-link" href="#summary" style="margin-top:.5rem;border-top:1px solid var(--border);padding-top:.5rem">🛡️ 防禦速查表</a>
+  </aside>
+
+  <!-- Main -->
+  <main>
+
+    <!-- Intro -->
+    <div class="intro-banner">
+      <div class="intro-item">
+        <span class="intro-ico">🎯</span>
+        <div>
+          <h3>學習目的</h3>
+          <p>了解攻擊者工具與手法，針對性加強你的網站防禦配置。</p>
+        </div>
+      </div>
+      <div class="intro-item">
+        <span class="intro-ico">📖</span>
+        <div>
+          <h3>如何使用</h3>
+          <p>每張卡片說明攻擊手法（🔴）與防禦對策（🟢），從攻擊者角度思考安全。</p>
+        </div>
+      </div>
+      <div class="intro-item">
+        <span class="intro-ico">⚖️</span>
+        <div>
+          <h3>法律提醒</h3>
+          <p>僅在自己擁有或有書面授權的系統上測試。未授權使用在台灣屬刑事違法。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-info" id="resultInfo">載入全部 190+ 工具中…</div>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  1. INFORMATION GATHERING         -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="recon">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">🔍</span>
+        <span class="cat-title">情報蒐集 / OSINT</span>
+        <span class="cat-count">11 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="recon high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/nmap/nmap" target="_blank" rel="noopener">Nmap</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">網路掃描與服務識別標準工具，可偵測開放 Port、OS 版本、服務版本，是滲透測試第一步。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>掃描你的伺服器找出開放 Port（22/SSH、3306/MySQL），再針對暴露的服務發動攻擊。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>防火牆只開放必要 Port；SSH 改非標準 Port 並限來源 IP；安裝 fail2ban 偵測掃描；Cloudflare 隱藏真實 IP。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/laramies/theHarvester" target="_blank" rel="noopener">theHarvester</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">從 Google、Bing、LinkedIn 等自動蒐集 Email、子域名、IP，建立目標完整情報圖。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>輸入你的網域，獲取所有員工信箱與子域名列表，作為後續釣魚和滲透目標。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>WHOIS 啟用隱私保護；不在公開頁面暴露員工信箱；設定 SPF/DKIM/DMARC；定期自我掃描確認暴露面。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon high web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/owasp-amass/amass" target="_blank" rel="noopener">Amass</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">深度子域名枚舉工具，透過 DNS 暴力破解、爬蟲、API 整合找出所有子域名。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>找出你遺忘的測試子域名（dev.、staging.），這些通常防禦薄弱是滲透入口。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期清理廢棄子域名的 DNS 記錄；讓所有子域名都套用 HTTPS 和 WAF 保護。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon critical web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/m4ll0k/SecretFinder" target="_blank" rel="noopener">SecretFinder</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">自動掃描網站前端 JS 檔案，找出硬編碼的 API Key、JWT Token、密碼。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>掃描你的 JS bundle，直接拿到 AWS Key、Stripe 密鑰、資料庫連線字串。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>永遠不要將 Secret 放在前端；使用環境變數（.env）；CI/CD 整合 Gitleaks 自動掃描；定期用 SecretFinder 掃描自己的 JS。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/trufflesecurity/trufflehog" target="_blank" rel="noopener">TruffleHog</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">掃描 Git repository 歷史紀錄中的洩漏憑證（API Keys、密碼、Token）。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>即使你已刪除 Secret，Git 歷史中仍有記錄。攻擊者掃描 public repo 找出曾存在的密鑰。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>將 TruffleHog 加入 pre-commit hook；一旦發現洩漏立即撤銷重新生成；.gitignore 排除 .env。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/gitleaks/gitleaks" target="_blank" rel="noopener">Gitleaks</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">偵測 Git repo 中硬編碼的密碼、API Key、Token，支援 pre-commit hook 整合。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>攻擊者每天自動化掃描 GitHub 上的 public repo，找到成千上萬洩漏憑證。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>安裝 pre-commit hook：<code>gitleaks protect --staged</code>；在 GitHub Actions 加入掃描步驟。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon high web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/edoardottt/takeover" target="_blank" rel="noopener">Subdomain TakeOver</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">偵測 DNS 仍指向已刪除服務（GitHub Pages、S3）的子域名，可被攻擊者接管。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>你的 DNS 仍指向已刪除的 GitHub Pages，攻擊者建立同名資源接管子域名放釣魚頁面。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>刪除服務時立即清除 DNS 記錄；定期執行子域名接管檢查；使用此工具掃描所有子域名。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/smicallef/spiderfoot" target="_blank" rel="noopener">SpiderFoot</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">自動化 OSINT 框架，整合 200+ 資料來源，全面掃描目標的數位足跡。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>一鍵生成完整情報報告：IP、子域名、Email、洩漏密碼資料庫比對。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期用 SpiderFoot 掃描自己的網域，了解攻擊者能看到什麼；減少不必要的公開資訊暴露。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/RustScan/RustScan" target="_blank" rel="noopener">RustScan</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">3 秒內掃完全部 65535 個 Port 的超快速掃描器，降低被 IDS 偵測的時間視窗。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>速度極快，大幅縮短被 IDS 偵測的時間，快速找出所有開放服務。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>防火牆預設拒絕所有非必要 Port；Cloudflare 隱藏真實 IP；安裝 psad 偵測異常掃描行為。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/s0md3v/Breacher" target="_blank" rel="noopener">Breacher</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">多執行緒管理後台頁面搜尋工具，透過字典列表暴力尋找隱藏的 admin 路徑。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>嘗試 /admin、/wp-admin、/phpmyadmin 等大量路徑，找到管理介面再進行認證攻擊。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>管理後台非標準路徑加 IP 白名單；設定速率限制；使用 Nginx 403 封鎖可疑路徑；強制 2FA。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="recon medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/projectdiscovery/subfinder" target="_blank" rel="noopener">Subfinder</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">快速被動式子域名枚舉工具，整合多個公開資料來源找出所有子域名。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>快速找出所有子域名，發現遺忘的舊系統、測試環境、未加密的管理後台。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期執行子域名清查；廢棄子域名同步刪除 DNS；所有子域名強制 HTTPS。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  2. WEB ATTACK                    -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="web">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">🌐</span>
+        <span class="cat-title">Web 攻擊工具</span>
+        <span class="cat-count">10 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="web critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/projectdiscovery/nuclei" target="_blank" rel="noopener">Nuclei</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">基於模板的快速漏洞掃描器，擁有 9000+ 社群模板，掃描 CVE、錯誤配置、暴露面板。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>對你的網站一次性掃描數千種已知漏洞，幾分鐘內找到可利用的弱點。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期自行執行 Nuclei 掃描找漏洞；保持套件和 CMS 更新；部署 WAF；啟用 CSP、HSTS 安全標頭。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/sullo/nikto" target="_blank" rel="noopener">Nikto</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">Web 伺服器弱點掃描器，偵測過時軟體、危險檔案、伺服器錯誤配置。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>發現 phpinfo.php、.git 目錄暴露、舊版 WordPress 漏洞、錯誤的 HTTP 方法（PUT/DELETE）。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期用 Nikto 掃描自己的網站；刪除測試頁面（phpinfo、debug）；禁用不需要的 HTTP 方法；保持 Web 伺服器最新版。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/zaproxy/zaproxy" target="_blank" rel="noopener">OWASP ZAP</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">業界標準 Web 應用安全測試工具，含代理攔截、爬蟲、主動/被動掃描、模糊測試。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>透過代理攔截修改請求，自動掃描 OWASP Top 10 漏洞：SQLi、XSS、CSRF、敏感資料暴露。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>將 ZAP 整合進 CI/CD 做自動化 DAST 測試；針對發現問題逐一修復；設定完整安全標頭。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/drwetter/testssl.sh" target="_blank" rel="noopener">testssl.sh</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">全面檢測 TLS/SSL 設定，包含弱加密套件、過期憑證、BEAST/POODLE/Heartbleed 漏洞。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>找出你使用的弱加密（RC4、SSLv2/3、TLS 1.0），進行降級攻擊解密 HTTPS 流量。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>強制 TLS 1.2/1.3；停用 SSLv2/3、TLS 1.0/1.1；用 SSL Labs 評分自己的網站（目標 A+）。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/ffuf/ffuf" target="_blank" rel="noopener">ffuf</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">快速 Web Fuzzer，用於目錄暴力搜尋、參數 fuzzing、虛擬主機發現。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>用字典暴力搜尋所有可能路徑（/backup、/.env、/config.php），找到敏感檔案。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>敏感目錄加認證；封鎖 .env、config、backup 等路徑；WAF 設置 rate limiting。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/maurosoria/dirsearch" target="_blank" rel="noopener">Dirsearch</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">Web 路徑暴力搜尋工具，尋找隱藏的目錄、備份檔、設定檔。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>找出 .env、backup.sql、config.bak、wp-config.php.bak 等意外暴露的敏感備份檔案。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>備份檔不放 Web 根目錄；Web 伺服器對備份副檔名返回 403；設定自訂 404 避免路徑洩漏。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/EnableSecurity/wafw00f" target="_blank" rel="noopener">wafw00f</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">識別並指紋辨識 WAF，判斷你使用哪種防火牆及版本。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>偵測你用哪種 WAF（Cloudflare、AWS WAF），再選擇對應的繞過技術。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>WAF 不是銀彈，仍需修復根本漏洞；自訂錯誤頁面避免指紋暴露；多層防禦結合。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/HatBashBR/HatCloud" target="_blank" rel="noopener">HatCloud</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">繞過 Cloudflare CDN 找出網站真實原始 IP 地址。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>找到真實 IP 後直接對原始伺服器發動 DDoS 或滲透，完全繞過 CDN 防護。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>確保真實 IP 從未在 DNS 歷史或郵件標頭中暴露；防火牆只允許 Cloudflare IP 段；使用 Cloudflare Tunnel。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/commixproject/commix" target="_blank" rel="noopener">Commix</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">自動化 OS 命令注入（Command Injection）偵測與利用工具。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>若程式碼將使用者輸入傳給 system()/exec()，攻擊者注入 OS 命令直接控制伺服器。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>永遠不要將使用者輸入傳給系統命令；使用參數化 API；輸入白名單驗證；最小權限執行。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="web medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/s0md3v/Arjun" target="_blank" rel="noopener">Arjun</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">HTTP 隱藏參數發現工具，找出未文件化的 GET/POST/JSON 參數。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>找到你 API 中未公開的參數（?debug=1、?admin=true），這些「隱藏」參數往往沒有做輸入驗證。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>後端對所有輸入參數做白名單驗證；不依賴「隱藏參數」實作安全控制；刪除 debug 後門。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  3. SQL INJECTION                 -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="sqli">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">💉</span>
+        <span class="cat-title">SQL 注入攻擊</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="sqli critical web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/sqlmapproject/sqlmap" target="_blank" rel="noopener">sqlmap</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">業界最強自動化 SQL 注入偵測與利用工具，支援所有主流資料庫，支援 UNION、盲注、時間盲注。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>自動測試所有 URL 參數，一鍵 dump 整個資料庫，包含使用者密碼和個資。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 Prepared Statement（參數化查詢）是唯一根本解；使用 ORM；輸入驗證；資料庫最小權限；WAF 過濾 SQL 關鍵字。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="sqli critical web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/codingo/NoSQLMap" target="_blank" rel="noopener">NoSQLMap</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">針對 NoSQL 資料庫（MongoDB、CouchDB）的注入攻擊工具。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>MongoDB 注入：傳入 <code>{"$gt": ""}</code> 繞過認證，無需知道密碼就能登入。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 Mongoose ODM 做 Schema 驗證；過濾 <code>$</code> 開頭的查詢運算子；不直接將使用者輸入塞入 MongoDB 查詢物件。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="sqli high web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/JohnTroony/Blisqy" target="_blank" rel="noopener">Blisqy</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">專門針對 HTTP Header（User-Agent、Referer）的時間盲注工具。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>你的程式碼可能記錄 User-Agent 到資料庫但沒有參數化，攻擊者在 Header 中注入 SQL。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>所有寫入資料庫的資料（含 Log 中的 HTTP Header）都用 Prepared Statement；不直接信任任何 Header 值。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="sqli high web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/leviathan-framework/leviathan" target="_blank" rel="noopener">Leviathan</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">大規模稽核工具包，整合服務發現、暴力破解、SQLi 偵測，批量攻擊多個目標。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>自動化掃描大量目標，同時執行多種攻擊類型，是網路犯罪者批量入侵的常用工具。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>IP 速率限制；WAF 偵測並封鎖掃描行為；確保基本漏洞已修復；啟用入侵偵測系統。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  4. XSS                           -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="xss">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">⚡</span>
+        <span class="cat-title">XSS 跨站腳本攻擊</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="xss critical web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/hahwul/dalfox" target="_blank" rel="noopener">DalFox</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">現代化 XSS 掃描器，支援參數分析、DOM 分析、Blind XSS，速度極快。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>自動找出所有可被 XSS 注入的參數，竊取使用者 Cookie（Session）、執行惡意操作。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>輸出時做 HTML Escape；設定 Content-Security-Policy（CSP）Header；Cookie 設定 HttpOnly 旗標；使用 React/Vue 預設安全輸出。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="xss high web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/UltimateHackers/XSStrike" target="_blank" rel="noopener">XSStrike</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">智能 XSS 偵測工具，使用模糊邏輯分析回應並生成能繞過 WAF 的客製化 Payload。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>不只暴力測試，而是分析你的過濾規則，生成專門繞過你防護的 XSS Payload。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>不要依賴黑名單過濾（容易被繞過）；改用白名單驗證和輸出 Encoding；實作嚴格 CSP 策略。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="xss high web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/capture0x/XSS-LOADER" target="_blank" rel="noopener">XSS-LOADER</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">XSS Payload 生成器，可生成大量混淆的 XSS 攻擊字串，繞過簡單過濾器。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>生成數百種變體 XSS Payload（Base64、Unicode、HTML Entity 混淆）。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用成熟 Encoding 函數庫而非自己實作過濾；設定 X-XSS-Protection: 1; mode=block；謹慎使用 innerHTML。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="xss medium web">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/hahwul/XSpear" target="_blank" rel="noopener">XSpear</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">Ruby-based XSS 掃描器，支援多種分析模式與自動化偵測。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>自動化掃描所有表單和 URL 參數的 XSS 注入點。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期使用 XSS 掃描工具自我檢測；確保前端框架安全配置；避免使用 <code>eval()</code> 和 <code>document.write()</code>。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  5. PHISHING                      -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="phishing">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">🎣</span>
+        <span class="cat-title">釣魚 / 社交工程</span>
+        <span class="cat-count">5 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="phishing critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/kgretzky/evilginx2" target="_blank" rel="noopener">Evilginx3</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">MITM 反向代理釣魚框架，能繞過 2FA 雙因素認證，直接竊取 Session Cookie。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>建立真實網站的反向代理，使用者輸入的帳密和 2FA 驗證碼被即時攔截，2FA 形同虛設。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 FIDO2/WebAuthn 硬體金鑰（YubiKey）是唯一能防禦此攻擊的 2FA；推廣 Passkey；密碼管理器自動驗證網域。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="phishing high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/elceef/dnstwist" target="_blank" rel="noopener">dnstwist</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">網域名稱排列組合引擎，生成所有可能的仿冒域名（typosquatting、homograph）。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>為 example.com 生成 examp1e.com、exarnple.com 等仿冒域名用於釣魚郵件。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>主動用 dnstwist 掃描並搶先註冊常見仿冒域名；設定 DMARC policy=reject；監控 Certificate Transparency log。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="phishing critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/trustedsec/social-engineer-toolkit" target="_blank" rel="noopener">SET</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">業界標準社交工程攻擊框架，整合魚叉式釣魚、惡意 USB、克隆網站、憑證收割。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>克隆你的登入頁面，寄送偽裝官方的釣魚郵件，使用者輸入帳密後自動轉發，本人不知密碼已被竊取。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>對員工進行釣魚模擬演練；實作 SPF/DKIM/DMARC；強制密碼管理器（自動驗證網域才填入）；推廣 Passkey。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="phishing high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/OWASP/QRLJacking" target="_blank" rel="noopener">QRLJacking</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">針對 QR Code 登入系統（WhatsApp Web、LINE PC）的 Session Hijacking 攻擊。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>在釣魚頁面顯示即時更新的惡意 QR Code，使用者掃描後是攻擊者的瀏覽器完成登入。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>QR Code 登入加入設備綁定驗證；顯示待登入的設備資訊；限制 QR Code 有效時間（30 秒）。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="phishing medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/jaykali/maskphish" target="_blank" rel="noopener">Maskphish</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">將釣魚 URL 偽裝成 google.com 或 facebook.com 的 URL 混淆工具。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>產生 https://google.com-malicious.domain/login 的 URL，使用者看到 google.com 就以為安全。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>教育使用者看完整 URL 確認實際網域；使用密碼管理器（自動驗證真實網域才填入）。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  6. DDOS                          -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="ddos">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">💥</span>
+        <span class="cat-title">DDoS / DoS 攻擊</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="ddos critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/gkbrk/slowloris" target="_blank" rel="noopener">Slowloris</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">慢速 HTTP DoS，用極少頻寬耗盡伺服器連線池，使伺服器拒絕服務。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>發送大量不完整 HTTP 請求佔滿所有連線（Apache 預設 256），只需極少頻寬就能癱瘓網站。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 Nginx（預設對 Slowloris 有抵抗力）；設定 <code>client_header_timeout</code> 縮短逾時；每 IP 連線數上限；Cloudflare DDoS 防護。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="ddos high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/jseidl/GoldenEye" target="_blank" rel="noopener">GoldenEye</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">HTTP 應用層 DoS 工具，用 Random Cache-Control 繞過快取耗盡伺服器資源。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>隨機化 Cache-Control Header 強制繞過快取，讓應用伺服器處理所有請求，耗盡 CPU/RAM。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>啟用 Cloudflare DDoS 防護；Request Rate Limiting；CDN 快取規則；Kubernetes 自動擴展。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="ddos high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/fatihsnsy/aSYNcrone" target="_blank" rel="noopener">aSYNcrone</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">TCP SYN Flood 攻擊工具，用偽造來源 IP 的 SYN 封包耗盡伺服器半開連線表。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>大量偽造 SYN 封包不完成三次握手，耗盡伺服器連線表，合法使用者無法連線。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>Linux 核心啟用 SYN Cookies：<code>net.ipv4.tcp_syncookies=1</code>；硬體防火牆；縮短 SYN-ACK 超時。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="ddos medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/epsylon/ufonet" target="_blank" rel="noopener">UFONet</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">P2P 加密工具包，透過分散式「殭屍」Web 伺服器發動 DoS/DDoS 攻擊。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>劫持有漏洞的 Web 伺服器作為 Zombie，用分散式攻擊讓流量難以過濾封鎖。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 CDN 吸收流量；行為式流量分析識別殭屍網路流量；Anycast 網路分散攻擊流量。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  7. PASSWORD                      -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="password">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">🔑</span>
+        <span class="cat-title">密碼暴力破解</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="password critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/hashcat/hashcat" target="_blank" rel="noopener">Hashcat</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">全球最快密碼恢復工具，使用 GPU 加速，支援 300+ 雜湊演算法。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>資料庫被拿到後，MD5/SHA1 密碼在數小時內被 GPU 破解。現代 GPU 每秒計算數百億個 MD5。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 bcrypt、scrypt 或 Argon2（有工作因子）儲存密碼；設定 cost factor 使每次計算耗時 100ms+；自行用 Hashcat 測試破解難度。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="password critical">
+          <div class="tool-header">
+            <span class="tool-name">Password List (1.4B)</span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">14 億筆明文密碼資料庫（BreachCompilation），用於憑證填充（Credential Stuffing）攻擊。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>使用其他網站洩漏的帳密自動嘗試登入你的網站，若使用者重複使用密碼，攻擊成功率極高。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>登入速率限制；整合 Have I Been Pwned API 偵測已洩漏密碼；行為式異常偵測；強制 2FA。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="password high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/Mebus/cupp" target="_blank" rel="noopener">Cupp</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">根據目標個人資訊（生日、寵物名）生成個人化字典的工具。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>從社群媒體蒐集個人資訊，生成高度針對性字典，常見密碼如 Maria1990! 輕易被破解。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>強制使用隨機密碼（密碼管理器）；推行 Passkey；密碼長度 16+ 字元；帳號鎖定防暴力破解。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="password high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/openwall/john" target="_blank" rel="noopener">John the Ripper</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">開源密碼安全稽核和恢復工具，支援多種雜湊格式和攻擊模式。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>結合字典攻擊、規則攻擊、暴力破解，針對從系統取得的密碼雜湊進行離線破解。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>同 Hashcat：使用強雜湊演算法（bcrypt/Argon2）；定期稽核密碼政策；使用 Passkey 替代密碼。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  8. WIRELESS                      -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="wireless">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">📡</span>
+        <span class="cat-title">無線網路攻擊</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="wireless high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/FluxionNetwork/fluxion" target="_blank" rel="noopener">Fluxion</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">Evil Twin 攻擊工具，建立假冒 WiFi 熱點搭配假網頁，誘騙使用者輸入 WiFi 密碼。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>建立同名假 AP，發送 DeAuth 斷開所有客戶端，受害者重連時跳出假「請輸入 WiFi 密碼」頁面。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>啟用 802.11w PMF 防 DeAuth 攻擊；使用 WPA3；不在不確定的 WiFi 上輸入任何敏感資料；使用 VPN。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="wireless critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/bettercap/bettercap" target="_blank" rel="noopener">Bettercap</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">強大的網路 MITM 框架，支援 ARP 毒化、DNS 欺騙、SSL 降級、WiFi 偵測。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>在同一網段透過 ARP Spoofing 將流量導向攻擊者，竊取未加密 HTTP 流量、Session Token。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>強制 HTTPS（HSTS Preload）；不使用公共 WiFi 傳輸敏感資料；企業網路啟用 Dynamic ARP Inspection（DAI）。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="wireless high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/ZerBea/hcxdumptool" target="_blank" rel="noopener">hcxdumptool</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">擷取 WiFi PMKID 雜湊值，不需要客戶端連線就能離線破解 WPA2 密碼。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>PMKID 攻擊：只需 AP 發出的一個封包，就能離線用 Hashcat 暴力破解 WiFi 密碼。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 WPA3（天然防禦此攻擊）；WiFi 密碼設定 20 字元以上隨機字串；企業使用 WPA2-Enterprise。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="wireless medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/v1s1t0r1sh3r3/airgeddon" target="_blank" rel="noopener">Airgeddon</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">多功能無線網路稽核腳本，整合 WPA/WPA2/WPS/PMKID/Evil Twin 等所有攻擊方式。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>一站式無線攻擊工具，從手動設定解放出來，新手也能輕鬆執行複雜的無線攻擊。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>使用 WPA3；強密碼；監控網路中的異常 AP（無線 IDS）；定期稽核周邊 WiFi 環境。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!--  9. POST EXPLOITATION             -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="post">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">👻</span>
+        <span class="cat-title">後滲透 / C2 框架</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="post critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/peass-ng/PEASS-ng" target="_blank" rel="noopener">LinPEAS / WinPEAS</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">滲透到伺服器後自動搜尋本地提權路徑，找出 SUID 錯誤、弱密碼配置、可寫路徑。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>取得低權限 Shell 後執行，幾秒內列出所有提權路徑，從普通使用者提升到 root/SYSTEM。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>最小權限原則；定期審計 SUID/SGID；不儲存明文密碼在設定檔；保持系統補丁更新；應用目錄設定 noexec。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="post critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/BishopFox/sliver" target="_blank" rel="noopener">Sliver C2</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">現代化跨平台 C2 框架，支援 mTLS、HTTP、DNS、WireGuard 加密隱蔽通道。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>在你的伺服器植入植入程式，透過加密 HTTPS 或 DNS 隱蔽通道保持長期存取，防火牆無法偵測。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>部署 EDR 軟體；監控異常出站連線；出站防火牆只允許必要服務；建立 DNS 流量基線偵測異常。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="post high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/nicocha30/ligolo-ng" target="_blank" rel="noopener">Ligolo-ng</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">透過 TUN 介面的進階網路樞紐工具，讓攻擊者從外部訪問內網。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>拿下 DMZ 伺服器後，透過 Ligolo 建立到內網的隧道，存取不應被外部訪問的內部資料庫。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>嚴格網路隔離（DMZ 不能存取內網）；IDS/IPS 偵測異常隧道流量；零信任網路架構。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="post high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/HavocFramework/Havoc" target="_blank" rel="noopener">Havoc C2</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">現代化 C2 框架，具備 EDR 規避能力（Cobalt Strike 免費替代品）。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>進階持久性威脅模擬，EDR 規避技術使傳統防毒/安全工具難以偵測。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>採用行為式 EDR（如 CrowdStrike、SentinelOne）而非特徵碼式防毒；記憶體掃描；Process Hollowing 偵測。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!-- 10. CLOUD SECURITY                -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="cloud">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">☁️</span>
+        <span class="cat-title">雲端安全</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="cloud critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/prowler-cloud/prowler" target="_blank" rel="noopener">Prowler</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">AWS/Azure/GCP 安全設定稽核工具，檢查 IAM、S3、網路、日誌等 500+ 安全規則。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>拿到低權限 AWS IAM 後執行，找出過度開放的 S3、未啟用 MFA 的 root、暴露給 0.0.0.0/0 的 SG。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期自行執行 Prowler 稽核；啟用 CloudTrail 和 GuardDuty；S3 預設私有；IAM 最小權限；root 強制 MFA。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="cloud high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/aquasecurity/trivy" target="_blank" rel="noopener">Trivy</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">全面的容器映像、Kubernetes、IaC 漏洞掃描器。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>掃描你的 Docker Hub 公開映像，找出含已知 CVE 的舊版 base image 直接利用漏洞。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>將 Trivy 整合進 CI/CD，阻擋含高危 CVE 的映像部署；使用最小化 base image（Distroless）；定期重建映像。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="cloud critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/RhinoSecurityLabs/pacu" target="_blank" rel="noopener">Pacu</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">AWS 環境滲透測試框架，自動化 IAM 提權、資料竊取、持久化等攻擊。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>拿到 AWS Access Key 後，自動找 IAM 政策漏洞，枚舉 S3 存取，最終取得帳號完整控制權。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>AWS Organizations SCPs 限制高危操作；IAM 角色加條件限制；監控 CloudTrail 異常 API；定期輪換 Access Key。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="cloud high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/nccgroup/ScoutSuite" target="_blank" rel="noopener">ScoutSuite</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">多雲端安全稽核工具，支援 AWS、Azure、GCP、Alibaba、Oracle，生成 Web 報告。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>跨雲端一次性掃描所有錯誤配置：公開 Storage、寬鬆 IAM、未加密資料、缺少日誌。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>定期自行執行 ScoutSuite；修復報告中的高危發現；遵循雲端服務商的 Well-Architected 框架。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!-- 11. MOBILE SECURITY               -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="mobile-sec">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">📱</span>
+        <span class="cat-title">行動裝置安全</span>
+        <span class="cat-count">3 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="mobile critical">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/MobSF/Mobile-Security-Framework-MobSF" target="_blank" rel="noopener">MobSF</a></span>
+            <span class="badge badge-crit">嚴重</span>
+          </div>
+          <p class="tool-desc">行動應用程式安全測試平台，支援 Android/iOS 靜態和動態分析。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>反編譯你的 App，找出硬編碼 API Key、弱加密、不安全的本地資料儲存、過度申請的權限。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>App 上架前自行執行 MobSF 掃描；使用 Android Keystore/iOS Keychain；實作 Certificate Pinning；最小化申請權限。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="mobile high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/frida/frida" target="_blank" rel="noopener">Frida</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">動態插樁工具，可在運行時 Hook 函數、修改邏輯，用於 iOS/Android App 分析。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>繞過 SSL Pinning 查看加密流量；Hook 登入函數繞過認證；修改 in-app purchase 驗證邏輯。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>實作 Root/Jailbreak 偵測；加入 Anti-Frida 偵測；重要邏輯放後端；使用 RASP（Runtime Application Self-Protection）。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="mobile high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/sensepost/objection" target="_blank" rel="noopener">Objection</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">基於 Frida 的行動應用運行時探索工具，無需越獄/Root 即可操作。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>不用越獄就能繞過 SSL Pinning、查看本地資料庫、提取 Keychain 資料、繞過 Root 偵測。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>敏感資料在本地做加密；Keychain 資料設定 kSecAttrAccessible 存取控制；後端驗證不依賴 App 本地判斷。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════ -->
+    <!-- 12. FORENSIC                      -->
+    <!-- ══════════════════════════════════ -->
+    <section class="cat-section" id="forensic">
+      <div class="cat-header" onclick="toggleCat(this)">
+        <span class="cat-ico">🔬</span>
+        <span class="cat-title">數位鑑識 / 事件回應</span>
+        <span class="cat-count">4 tools</span>
+        <span class="cat-arrow">▼</span>
+      </div>
+      <div class="tools-grid">
+
+        <div class="tool-card" data-tags="forensic high">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/volatilityfoundation/volatility3" target="_blank" rel="noopener">Volatility 3</a></span>
+            <span class="badge badge-high">高危</span>
+          </div>
+          <p class="tool-desc">記憶體鑑識框架，從記憶體 dump 提取進程、網路連線、加密金鑰、密碼雜湊。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>取得記憶體 dump 後，從 LSASS 提取 Windows 密碼雜湊或明文密碼，進行橫向移動。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>啟用 Windows Credential Guard 保護 LSASS；禁用 WDigest 認證；事件回應時用 Volatility 分析被入侵系統。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="forensic medium">
+          <div class="tool-header">
+            <span class="tool-name">Wireshark</span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">網路封包分析工具，可攔截分析所有流量，包含未加密的 HTTP、FTP、Telnet。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>在同一網段使用 ARP 毒化配合 Wireshark，攔截明文密碼、Session Token、敏感 API 資料。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>全站強制 HTTPS（HSTS Preload）；禁止 HTTP/FTP/Telnet 明文協議；用 Wireshark 分析自己的應用流量確認加密。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="forensic medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/DominicBreuker/pspy" target="_blank" rel="noopener">pspy</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">無需 root 即可監控 Linux 系統所有進程和 cron 任務的執行情況。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>低權限使用者用 pspy 監控，找到 root 執行的可寫 cron 腳本，劫持它以 root 執行惡意程式碼。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>cron 腳本設定正確權限（root 擁有，不可被其他用戶寫入）；定期審查 crontab；用 pspy 自行監控可疑進程。</p></div>
+        </div>
+
+        <div class="tool-card" data-tags="forensic medium">
+          <div class="tool-header">
+            <span class="tool-name"><a href="https://github.com/ReFirmLabs/binwalk" target="_blank" rel="noopener">Binwalk</a></span>
+            <span class="badge badge-med">中危</span>
+          </div>
+          <p class="tool-desc">分析、逆向工程和提取韌體映像的工具，可找出嵌入的檔案系統和隱藏資料。</p>
+          <div class="atk"><span class="box-lbl">🔴 攻擊手法</span><p>從你的路由器/IoT 設備韌體中提取原始碼和設定，找出硬編碼的後門密碼和加密金鑰。</p></div>
+          <div class="def"><span class="box-lbl">🟢 防禦對策</span><p>IoT 設備韌體不使用硬編碼密碼；實作安全啟動（Secure Boot）；定期更新設備韌體；使用唯一裝置金鑰。</p></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ DEFENSE SUMMARY ══ -->
+    <section class="summary" id="summary">
+      <h2>🛡️ 網站防禦速查表 — Top 10 最重要的事</h2>
+      <div class="summary-grid">
+        <div class="sum-card"><h4>1️⃣ Prepared Statement</h4><p>所有 DB 查詢使用參數化查詢，根本杜絕 SQL Injection。</p></div>
+        <div class="sum-card"><h4>2️⃣ HTTPS + HSTS</h4><p>全站強制 HTTPS，設定 HSTS Preload，防 MITM 和降級攻擊。</p></div>
+        <div class="sum-card"><h4>3️⃣ CSP Header</h4><p>設定 Content-Security-Policy，即使有 XSS 也無法執行惡意腳本。</p></div>
+        <div class="sum-card"><h4>4️⃣ bcrypt 密碼雜湊</h4><p>使用 bcrypt/Argon2 儲存密碼，MD5/SHA1 幾乎等於明文。</p></div>
+        <div class="sum-card"><h4>5️⃣ 防火牆最小開放</h4><p>只開必要 Port，其餘全關，減少攻擊面。</p></div>
+        <div class="sum-card"><h4>6️⃣ Secret 不入 Git</h4><p>API Key 用環境變數，加 Gitleaks pre-commit hook。</p></div>
+        <div class="sum-card"><h4>7️⃣ Rate Limiting</h4><p>登入和 API 設速率限制，防暴力破解和 DDoS。</p></div>
+        <div class="sum-card"><h4>8️⃣ 定期自我掃描</h4><p>每月用 Nuclei、Nikto、OWASP ZAP 主動掃描自己。</p></div>
+        <div class="sum-card"><h4>9️⃣ 更新與補丁</h4><p>保持所有套件和 OS 更新，80% 攻擊利用已知漏洞。</p></div>
+        <div class="sum-card"><h4>🔟 子域名清理</h4><p>定期清查廢棄子域名，防 Subdomain Takeover。</p></div>
+      </div>
+    </section>
+
+  </main>
+</div><!-- end page-wrap -->
+
+<button id="scrollTop" aria-label="回到頂端" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<footer>
+  <div class="legal">
+    ⚖️ 本頁面僅供教育目的。所有工具僅應用於合法的滲透測試和安全研究，且需有明確書面授權。<br>
+    未經授權在他人系統上使用這些工具在台灣及大多數國家屬於違法行為。
+  </div>
+  <p>資料來源：<a href="https://github.com/Z4nzu/hackingtool" target="_blank" rel="noopener">github.com/Z4nzu/hackingtool</a> ⭐ 74k</p>
+  <p style="margin-top:.4rem;color:#475569">GitHub Pages 版本 · <a href="https://github.com/jacky6658/hackingtool-defense-guide" target="_blank" rel="noopener">原始碼</a></p>
+</footer>
+
+<script>
+// ── Section toggle
+function toggleCat(header){
+  header.parentElement.classList.toggle('collapsed');
+}
+
+// ── Search + Filter
+const searchInput = document.getElementById('searchInput');
+const resultInfo  = document.getElementById('resultInfo');
+let totalCards = 0;
+
+function updateDisplay(){
+  const q = searchInput.value.toLowerCase().trim();
+  const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+  let vis = 0;
+
+  document.querySelectorAll('.tool-card').forEach(card => {
+    const text = card.textContent.toLowerCase();
+    const tags = card.dataset.tags || '';
+    const matchSearch = !q || text.includes(q);
+    const matchFilter =
+      activeFilter === 'all' ||
+      (activeFilter === 'critical' && tags.includes('critical')) ||
+      (activeFilter === 'web'      && tags.includes('web'))      ||
+      (activeFilter === 'recon'    && tags.includes('recon'))    ||
+      (activeFilter === 'sqli'     && tags.includes('sqli'))     ||
+      (activeFilter === 'xss'      && tags.includes('xss'))      ||
+      (activeFilter === 'cloud'    && tags.includes('cloud'));
+
+    const show = matchSearch && matchFilter;
+    card.classList.toggle('hidden', !show);
+    if(show) vis++;
+  });
+
+  document.querySelectorAll('.cat-section').forEach(sec => {
+    const hasVis = sec.querySelectorAll('.tool-card:not(.hidden)').length > 0;
+    sec.classList.toggle('hidden', !hasVis);
+    if(hasVis && (q || activeFilter !== 'all')) sec.classList.remove('collapsed');
+  });
+
+  if(q)                        resultInfo.textContent = `搜尋「${q}」找到 ${vis} 個工具`;
+  else if(activeFilter!=='all')resultInfo.textContent = `篩選後顯示 ${vis} 個工具`;
+  else                         resultInfo.textContent = `顯示全部 ${totalCards} 個工具`;
+}
+
+searchInput.addEventListener('input', updateDisplay);
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateDisplay();
+  });
+});
+
+// ── Scroll top
+window.addEventListener('scroll', () => {
+  document.getElementById('scrollTop').classList.toggle('show', scrollY > 500);
+}, {passive:true});
+
+// ── TOC + Mobile nav active
+const secIds = ['recon','web','sqli','xss','phishing','ddos','password','wireless','post','cloud','mobile-sec','forensic','summary'];
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if(e.isIntersecting){
+      const id = e.target.id;
+      document.querySelectorAll('.toc-link').forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#'+id));
+      document.querySelectorAll('.mobile-nav a').forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#'+id));
+    }
+  });
+}, {threshold:.15, rootMargin:'-100px 0px -55% 0px'});
+
+secIds.forEach(id => { const el=document.getElementById(id); if(el) io.observe(el); });
+
+// ── Init
+window.addEventListener('DOMContentLoaded', () => {
+  totalCards = document.querySelectorAll('.tool-card').length;
+  resultInfo.textContent = `顯示全部 ${totalCards} 個工具`;
+
+  // Update header height CSS var for TOC offset
+  const updateHeaderH = () => {
+    document.documentElement.style.setProperty(
+      '--header-h', document.getElementById('site-header').offsetHeight + 'px'
+    );
+  };
+  updateHeaderH();
+  window.addEventListener('resize', updateHeaderH, {passive:true});
+});
+</script>
+</body>
+</html>
